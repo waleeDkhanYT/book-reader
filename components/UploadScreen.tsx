@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ChangeEvent, DragEvent, KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { DynamicYear } from '@/components/DynamicYear';
 import { PdfErrorCode } from '@/lib/pdf/loadDocument';
 import { useBookStore } from '@/store/bookStore';
 
@@ -849,7 +850,7 @@ export function UploadScreen() {
           </div>
 
           <div className="text-[11px] text-stone-500 font-mono">
-            © 2026 Leaf · Client-only document viewer
+            © <DynamicYear /> Leaf · Client-only document viewer
           </div>
         </div>
       </footer>

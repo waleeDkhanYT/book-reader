@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { DynamicYear } from '@/components/DynamicYear';
 
 export const metadata: Metadata = {
   title: 'Terms of Service & Privacy Policy — Leaf Book Reader',
@@ -141,7 +142,7 @@ export default function TermsPage() {
 
       {/* Footer */}
       <footer className="text-center text-xs text-[#A8A29E] py-8 border-t border-[#2D2824] max-w-4xl mx-auto w-full px-6">
-        <p>© 2026 Leaf Book Reader · Client-Only Document Viewer</p>
+        <p>© <DynamicYear /> Leaf Book Reader · Client-Only Document Viewer</p>
       </footer>
     </div>
   );

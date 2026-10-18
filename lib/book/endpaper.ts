@@ -449,7 +449,7 @@ export function createBackEndpaperTexture(options: EndpaperOptions): THREE.Canva
     ctx.fillStyle = '#9C8C7D';
     ctx.font = '11px system-ui, -apple-system, sans-serif';
     setLetterSpacing(ctx, '1.5px');
-    ctx.fillText('MUHAMMAD WALEED KHAN © 2026 · ALL RIGHTS RESERVED', w / 2, footerY);
+    ctx.fillText(`MUHAMMAD WALEED KHAN © ${new Date().getFullYear()} · ALL RIGHTS RESERVED`, w / 2, footerY);
   } catch (err) {
     console.warn('[Endpaper] Fallback rendering used for back endpaper:', err);
     ctx.fillStyle = '#FAF7F0';
