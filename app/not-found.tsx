@@ -69,8 +69,8 @@ export default function NotFound() {
 
       {/* Footer */}
       <footer className="text-center text-xs text-[#A8A29E] py-8 border-t border-[#2D2824] max-w-4xl mx-auto w-full px-6">
-        <p>© 2026 Leaf Book Reader · Client-Only Document Viewer</p>
-      </footer>
+  <p>© {new Date().getFullYear()} Leaf Book Reader · Client-Only Document Viewer</p>
+</footer>
     </div>
   );
 }
