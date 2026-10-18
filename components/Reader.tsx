@@ -105,18 +105,36 @@ export function Reader() {
     };
   }, []);
 
+  const maxSpread = mode === 'single' ? Math.max(0, layout.totalSpreads - 1) : layout.totalSpreads;
+
+  // Protect against out-of-bounds spread on document load or mode change
+  useEffect(() => {
+    const curMax = mode === 'single' ? Math.max(0, layout.totalSpreads - 1) : layout.totalSpreads;
+    if (spread > curMax || spread < 0) {
+      anim.cancel();
+      useViewStore.getState().setSpread(0, layout.totalSpreads);
+      invalidate();
+    }
+  }, [book, layout.totalSpreads, mode, spread]);
+
   // Wire animation commit to single Zustand write
   useEffect(() => {
     anim.setOnCommit((dir) => {
       const currentSpread = useViewStore.getState().spread;
-      const nextSpreadVal = currentSpread + dir;
-      useViewStore.getState().setSpread(nextSpreadVal, layout.totalSpreads);
+      const currentMode = useViewStore.getState().mode;
+      const currentLayout = buildLayout(numPages, currentMode);
+      const curMax =
+        currentMode === 'single'
+          ? Math.max(0, currentLayout.totalSpreads - 1)
+          : currentLayout.totalSpreads;
+      const nextSpreadVal = Math.max(0, Math.min(currentSpread + dir, curMax));
+      useViewStore.getState().setSpread(nextSpreadVal, currentLayout.totalSpreads);
 
       // Handle queued flips if user triggered another flip while animating
       const queued = anim.queuedFlip;
       if (queued !== null) {
         anim.queuedFlip = null;
-        if (queued > 0 && nextSpreadVal < layout.totalSpreads) {
+        if (queued > 0 && nextSpreadVal < curMax) {
           anim.autoFlip(nextSpreadVal, 1);
           invalidate();
         } else if (queued < 0 && nextSpreadVal > 0) {
@@ -129,14 +147,15 @@ export function Reader() {
     return () => {
       anim.setOnCommit(null);
     };
-  }, [layout.totalSpreads]);
+  }, [numPages]);
 
   const handleNext = useCallback(() => {
-    if (spread < layout.totalSpreads) {
+    const curMax = mode === 'single' ? Math.max(0, layout.totalSpreads - 1) : layout.totalSpreads;
+    if (spread < curMax) {
       anim.autoFlip(spread, 1);
       invalidate();
     }
-  }, [spread, layout.totalSpreads]);
+  }, [spread, mode, layout.totalSpreads]);
 
   const handlePrev = useCallback(() => {
     if (spread > 0) {
@@ -308,7 +327,7 @@ export function Reader() {
   );
 
   const canGoPrev = spread > 0;
-  const canGoNext = spread < layout.totalSpreads;
+  const canGoNext = spread < maxSpread;
 
   return (
     <div

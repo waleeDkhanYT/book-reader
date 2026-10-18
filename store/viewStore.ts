@@ -31,18 +31,21 @@ export const useViewStore = create<ViewState>((set) => ({
   zoom: 1.0,
 
   setSpread: (s: number, totalSpreads: number) => {
-    set({ spread: Math.max(0, Math.min(s, totalSpreads)) });
+    const safeTotal = Number.isFinite(totalSpreads) ? Math.max(0, totalSpreads) : 0;
+    const safeS = Number.isFinite(s) ? Math.max(0, Math.min(s, safeTotal)) : 0;
+    set({ spread: safeS });
   },
 
   nextSpread: (totalSpreads: number) => {
+    const safeTotal = Number.isFinite(totalSpreads) ? Math.max(0, totalSpreads) : 0;
     set((state) => ({
-      spread: Math.min(state.spread + 1, totalSpreads),
+      spread: Math.min(state.spread + 1, safeTotal),
     }));
   },
 
   prevSpread: () => {
     set((state) => ({
-      spread: Math.max(0, state.spread - 1),
+      spread: Math.max(0, (Number.isFinite(state.spread) ? state.spread : 0) - 1),
     }));
   },
 

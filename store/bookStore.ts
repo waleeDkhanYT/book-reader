@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { loadPdf, PdfBook, PdfError, PdfErrorCode } from '@/lib/pdf/loadDocument';
 import { Scheduler } from '@/lib/pdf/scheduler';
 import { TextureCache } from '@/lib/pdf/textureCache';
+import { anim } from '@/lib/book/anim';
+import { useViewStore } from './viewStore';
 
 export type BookPhase = 'idle' | 'loading' | 'password' | 'reading' | 'error';
 
@@ -37,6 +39,10 @@ export const useBookStore = create<BookState>((set, get) => ({
   scheduler: null,
 
   openFile: async (file: File) => {
+    // 0. Cancel active animations and reset view state so new book starts cleanly at spread 0
+    anim.cancel();
+    useViewStore.getState().resetView();
+
     // 1. Abort any previous load in progress
     if (currentAbortController) {
       currentAbortController.abort();
@@ -192,6 +198,9 @@ export const useBookStore = create<BookState>((set, get) => ({
       currentAbortController = null;
       currentPendingFile = null;
 
+      anim.cancel();
+      useViewStore.getState().resetView();
+
       set({
         phase: 'reading',
         book,
@@ -273,6 +282,9 @@ export const useBookStore = create<BookState>((set, get) => ({
     if (book) {
       book.destroy().catch(() => {});
     }
+
+    anim.cancel();
+    useViewStore.getState().resetView();
 
     set({
       phase: 'idle',

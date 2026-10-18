@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useBookStore } from './bookStore';
+import { useViewStore } from './viewStore';
 
 vi.mock('@/lib/pdf/loadDocument', async () => {
   const actual = await vi.importActual<typeof import('@/lib/pdf/loadDocument')>(
@@ -131,5 +132,15 @@ describe('useBookStore', () => {
     useBookStore.getState().cancelPassword();
 
     expect(useBookStore.getState().phase).toBe('idle');
+  });
+
+  it('resets viewStore spread to 0 when opening a new PDF', async () => {
+    useViewStore.getState().setSpread(5, 10);
+    expect(useViewStore.getState().spread).toBe(5);
+
+    const file = new File(['%PDF-1.4'], 'book.pdf', { type: 'application/pdf' });
+    await useBookStore.getState().openFile(file);
+
+    expect(useViewStore.getState().spread).toBe(0);
   });
 });

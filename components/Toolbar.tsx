@@ -49,8 +49,9 @@ export function Toolbar({
   const isHoveredRef = useRef(false);
 
   const currentLabel = pageLabel(layout, spread);
+  const maxSpread = layout.mode === 'single' ? Math.max(0, layout.totalSpreads - 1) : layout.totalSpreads;
   const canGoPrev = spread > 0;
-  const canGoNext = spread < layout.totalSpreads;
+  const canGoNext = spread < maxSpread;
   const hasOutline = book.outline && book.outline.length > 0;
 
   // 1. Fullscreen change listener

@@ -85,6 +85,7 @@ export function BookCanvas({ book, cache, scheduler }: BookCanvasProps) {
     const pagePx = cachedPagePx.current;
     const { spread, mode } = useViewStore.getState();
     const layout = buildLayout(book.numPages, mode);
+    const maxSpread = mode === 'single' ? Math.max(0, layout.totalSpreads - 1) : layout.totalSpreads;
 
     let dir: 1 | -1;
     let leafIndex: number;
@@ -96,7 +97,7 @@ export function BookCanvas({ book, cache, scheduler }: BookCanvasProps) {
         dir = -1;
         leafIndex = spread - 1;
       } else {
-        if (spread >= layout.totalSpreads) return;
+        if (spread >= maxSpread) return;
         dir = 1;
         leafIndex = spread;
       }
@@ -108,7 +109,7 @@ export function BookCanvas({ book, cache, scheduler }: BookCanvasProps) {
         leafIndex = spread - 1;
       } else {
         // Forward turn on right page
-        if (spread >= layout.totalSpreads) return;
+        if (spread >= maxSpread) return;
         dir = 1;
         leafIndex = spread;
       }
@@ -153,10 +154,11 @@ export function BookCanvas({ book, cache, scheduler }: BookCanvasProps) {
       const spineX = cachedSpineX.current;
       const { spread, mode } = useViewStore.getState();
       const layout = buildLayout(book.numPages, mode);
+      const maxSpread = mode === 'single' ? Math.max(0, layout.totalSpreads - 1) : layout.totalSpreads;
 
       if (mode === 'single') {
         // Single mode click: outer right forward, outer left / screen left backward
-        if (e.clientX >= spineX + 0.75 * pagePx && spread < layout.totalSpreads) {
+        if (e.clientX >= spineX + 0.75 * pagePx && spread < maxSpread) {
           anim.autoFlip(spread, 1);
           invalidate();
         } else if (e.clientX <= spineX + 0.25 * pagePx && spread > 0) {
@@ -167,7 +169,7 @@ export function BookCanvas({ book, cache, scheduler }: BookCanvasProps) {
         if (e.clientX >= spineX) {
           // Click on right page: outer 25% flips forward
           const outerThreshold = spineX + 0.75 * pagePx;
-          if (e.clientX >= outerThreshold && spread < layout.totalSpreads) {
+          if (e.clientX >= outerThreshold && spread < maxSpread) {
             anim.autoFlip(spread, 1);
             invalidate();
           }

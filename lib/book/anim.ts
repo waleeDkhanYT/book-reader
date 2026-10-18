@@ -237,8 +237,8 @@ class AnimationState {
         this.onCommitCallback(turnedDir, turnedLeaf);
       }
 
-      // If a flip was queued while settling, indicate not fully settled to caller
-      if (this.queuedFlip !== null) {
+      // If a flip was queued or newly triggered while settling, indicate not fully settled to caller
+      if (this.queuedFlip !== null || this.mode !== 'idle') {
         return false;
       }
 

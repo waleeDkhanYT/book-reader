@@ -32,6 +32,10 @@ export function BookBlock({
   const tLeft = MIN_THICKNESS + (s / L) * (MAX_THICKNESS - MIN_THICKNESS);
   const tRight = MIN_THICKNESS + ((L - s) / L) * (MAX_THICKNESS - MIN_THICKNESS);
 
+  // Endpaper planes are only visible when at the start / end of the book
+  const showFrontEndpaper = mode === 'spread' ? s <= 1 : s === 0;
+  const showBackEndpaper = s >= L - 1;
+
   return (
     <group>
       {/* Left Stack (Spread mode only) */}
@@ -44,7 +48,7 @@ export function BookBlock({
           </mesh>
 
           {/* Front Endpaper Plane (fills the empty space on left side at start) */}
-          {frontEndpaperTexture && (
+          {frontEndpaperTexture && showFrontEndpaper && (
             <mesh position={[-pageW / 2, 0, -0.0048]}>
               <planeGeometry args={[pageW, 1.0]} />
               <meshBasicMaterial map={frontEndpaperTexture} toneMapped={false} />
@@ -68,7 +72,7 @@ export function BookBlock({
       </mesh>
 
       {/* Back Endpaper Plane (fills the empty space on right side at the end of the book) */}
-      {backEndpaperTexture && (
+      {backEndpaperTexture && showBackEndpaper && (
         <mesh position={[pageW / 2, 0, -0.0048]}>
           <planeGeometry args={[pageW, 1.0]} />
           <meshBasicMaterial map={backEndpaperTexture} toneMapped={false} />

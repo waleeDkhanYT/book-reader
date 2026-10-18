@@ -305,8 +305,10 @@ export function HandOverlay({ book }: HandOverlayProps) {
       const rect = parent.getBoundingClientRect();
       const relativeX = e.clientX - rect.left;
       const spineX = metricsRef.current.spineX;
+      const maxSpread =
+        mode === 'single' ? Math.max(0, layout.totalSpreads - 1) : layout.totalSpreads;
 
-      const canGoRight = spread < layout.totalSpreads;
+      const canGoRight = spread < maxSpread;
       const canGoLeft = spread > 0;
 
       let targetSide: 'left' | 'right' | null = null;
@@ -325,19 +327,34 @@ export function HandOverlay({ book }: HandOverlayProps) {
         const edgeX =
           targetSide === 'right' ? metricsRef.current.restRight.x : metricsRef.current.restLeft.x;
         rendererRef.current.update({ x: edgeX, y: e.clientY - rect.top }, 0);
-      }
 
-      // Stop bobbing, crossfade to pinch, remove glide transition
-      rendererRef.current.setBobbing(false);
-      rendererRef.current.setPose('pinch');
-      rendererRef.current.setTransition('none');
+        // Stop bobbing, crossfade to pinch, remove glide transition
+        rendererRef.current.setBobbing(false);
+        rendererRef.current.setPose('pinch');
+        rendererRef.current.setTransition('none');
+      }
+    };
+
+    const handlePointerUp = () => {
+      if (anim.mode === 'idle') {
+        rendererRef.current.setPose('open');
+        rendererRef.current.setBobbing(!prefersReducedMotionRef.current);
+        const side = rendererRef.current.getSide() ?? 'right';
+        const targetPos =
+          side === 'left' ? metricsRef.current.restLeft : metricsRef.current.restRight;
+        rendererRef.current.update(targetPos, 0);
+      }
     };
 
     parent.addEventListener('pointermove', handlePointerMove);
     parent.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
     return () => {
       parent.removeEventListener('pointermove', handlePointerMove);
       parent.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
     };
   }, [spread, layout.totalSpreads, mode]);
 
